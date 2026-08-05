@@ -135,6 +135,7 @@ print_local = @(h, dim, figdir) printForPub(h, sprintf('f_%s_%s%s', v.reject_mod
 %%
 clear REJ_STRUCT;
 global REJ_STRUCT;
+fprintf('Loaded Parameter File: %s\n', v.p_rej_parameters);
 if exist(v.p_rej_parameters, 'file') == 2
     if contains(v.reject_mode, 'reject')
         [d_, f_, ext_] = fileparts(v.p_rej_parameters);
@@ -192,7 +193,7 @@ if strcmpi(v.reject_mode, 'reject_individuals')
     end
     
     savejson('MANUAL_REJ_STRUCT', MANUAL_REJ_STRUCT, p_rej_manual);
-    fprintf('Saved global manual rejections for %s.\n\n', participant);
+    fprintf('Saved global manual rejections for %s to:\n%s\n\n', participant, p_rej_manual);
     return;
 end
 
@@ -228,6 +229,9 @@ n_rows = prc(1);n_cols = prc(2);
 
 disp(participant);
 % stimamp_th = get_stimamp_th(T, participant, cell_pos, v.stim_diff_threshold, v.sc_count);
+
+global ABORT_REJECTION_LOOP;
+ABORT_REJECTION_LOOP = false;
 
 ix_outer = 1;
 while ix_outer <= length(cell_outer)
@@ -278,6 +282,8 @@ while ix_outer <= length(cell_outer)
                     'String', 'Set All Thresholds:');
                 h_override = uicontrol(h_f, 'Style', 'edit', 'Position', [25 105 150 25], ...
                     'String', '', 'Callback', @override_callback);
+                h_abort = uicontrol(h_f, 'Style', 'pushbutton', 'Position', [25 160 150 25], ...
+                    'String', 'Save and Exit', 'Callback', @(src, evt) abort_callback(h_f));
             end
         end
 
@@ -416,6 +422,11 @@ while ix_outer <= length(cell_outer)
     else
         % iterate the while loop
         ix_outer = ix_outer + 1;
+    end
+    
+    global ABORT_REJECTION_LOOP;
+    if isequal(ABORT_REJECTION_LOOP, true)
+        break;
     end
 end
 % end
@@ -838,4 +849,10 @@ function override_callback(src, ~)
             f(h_edits(ix), []);
         end
     end
+end
+
+function abort_callback(h_f)
+    global ABORT_REJECTION_LOOP;
+    ABORT_REJECTION_LOOP = true;
+    close(h_f);
 end
