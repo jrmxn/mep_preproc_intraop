@@ -135,7 +135,7 @@ print_local = @(h, dim, figdir) printForPub(h, sprintf('f_%s_%s%s', v.reject_mod
 %%
 clear REJ_STRUCT;
 global REJ_STRUCT;
-fprintf('Loaded Parameter File: %s\n', v.p_rej_parameters);
+fprintf('Loaded Parameter File:\n%s\n', v.p_rej_parameters);
 if exist(v.p_rej_parameters, 'file') == 2
     if contains(v.reject_mode, 'reject')
         [d_, f_, ext_] = fileparts(v.p_rej_parameters);
@@ -284,6 +284,8 @@ while ix_outer <= length(cell_outer)
                     'String', '', 'Callback', @override_callback);
                 h_abort = uicontrol(h_f, 'Style', 'pushbutton', 'Position', [25 160 150 25], ...
                     'String', 'Save and Exit', 'Callback', @(src, evt) abort_callback(h_f));
+                h_hide = uicontrol(h_f, 'Style', 'checkbox', 'Position', [25 195 150 25], ...
+                    'String', 'Hide Rejections', 'Callback', @toggle_rejected_callback);
             end
         end
 
@@ -643,12 +645,16 @@ y_e_out_mod = y_e_out(ix_vec_a);
 
 for ix_r = 1:size(y_mod, 1)
     if not(isnan(vec_a_mod(ix_r)))
-        plot(t, y_mod(ix_r, :), '-', 'Color', cmap(vec_a_mod(ix_r), :));
+        if y_e_out_mod(ix_r)
+            plot(t, y_mod(ix_r, :), '-', 'Color', cmap(vec_a_mod(ix_r), :), 'Tag', 'rejected_trace');
+        else
+            plot(t, y_mod(ix_r, :), '-', 'Color', cmap(vec_a_mod(ix_r), :));
+        end
     end
 end
 for ix_r = 1:size(y_mod, 1)
     if and(y_e_out_mod(ix_r), not(isnan(vec_a_mod(ix_r))))
-        plot(t, y_mod(ix_r, :), '--', 'Color', 'r');
+        plot(t, y_mod(ix_r, :), '--', 'Color', 'r', 'Tag', 'rejected_trace');
     end
 end
 
@@ -699,6 +705,12 @@ set(h_p,'ButtonDownFcn', @(src, callbackdata) plot_heatmap_local(src, callbackda
 
 title(title_);
 set(h_a, 'FontSize', 8);
+
+h_hide = findobj(h_a.Parent, 'String', 'Hide Rejections', 'Style', 'checkbox');
+if not(isempty(h_hide)) && isvalid(h_hide) && h_hide.Value == 1
+    h_traces = findobj(h_a, 'Tag', 'rejected_trace');
+    set(h_traces, 'Visible', 'off');
+end
 end
 
 function plot_heatmap(h_a, y, t, vec_a, y_e_out, slider_val, title_, sd_norm_plot, datetime_rec)
@@ -726,7 +738,7 @@ hold on;
 %                         plot(xx, x_e_prog, 'r.');
 for ix = 1:length(y_e_out)
     if y_e_out(ix)
-        plot(get(gca, 'xlim'), ones(1, 2) * (ix), 'k--');
+        plot(get(gca, 'xlim'), ones(1, 2) * (ix), 'k--', 'Tag', 'rejected_trace');
     end
 end
 xlim([t(1), t(end)]);
@@ -760,6 +772,11 @@ if is_leftmost
 end
 set(h_a, 'FontSize', 8);
 
+h_hide = findobj(h_a.Parent, 'String', 'Hide Rejections', 'Style', 'checkbox');
+if not(isempty(h_hide)) && isvalid(h_hide) && h_hide.Value == 1
+    h_traces = findobj(h_a, 'Tag', 'rejected_trace');
+    set(h_traces, 'Visible', 'off');
+end
 end
 
 function close_figure(src, callbackdata, sub, cell_ch, cell_pos)
@@ -855,4 +872,13 @@ function abort_callback(h_f)
     global ABORT_REJECTION_LOOP;
     ABORT_REJECTION_LOOP = true;
     close(h_f);
+end
+
+function toggle_rejected_callback(src, ~)
+    h_traces = findobj(src.Parent, 'Tag', 'rejected_trace');
+    if src.Value == 1
+        set(h_traces, 'Visible', 'off');
+    else
+        set(h_traces, 'Visible', 'on');
+    end
 end
