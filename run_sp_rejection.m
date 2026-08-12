@@ -9,7 +9,7 @@ addpath(fullfile(getenvc('D_GIT'), 'run_cfg'));
 
 %% to fully kill all figures:
 % delete(findall(0));
-config_struct = load_configurations('cfg_rejection.json', 'open_config_file', true);
+config_struct = load_configurations('cfg_rejection.toml', 'open_config_file', true);
 config_struct.participant = string(config_struct.participant);
 
 %%

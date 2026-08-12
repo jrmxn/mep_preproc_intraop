@@ -55,6 +55,10 @@ for ix = 1:length(config_struct_in)
             end
         end
 
+        if isnumeric(val) && ~isa(val, 'double')
+            val = double(val);
+        end
+
         config_struct_in{ix}.(val_name) = val;
     end
 end
