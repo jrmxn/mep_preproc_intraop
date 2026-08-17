@@ -836,10 +836,11 @@ elseif strcmpi(v.operation, 'augment')
 
                     % now do the switch again into a vector
                     vec_channel_original = vec_channel;
+                    vec_channel_original_nws = erase(vec_channel_original, " ");
                     fn_re = fieldnames(exceptions.channel_reassign);
                     for ix_reassign = 1:length(fn_re)
-                        cleaned_fn_re = strrep(fn_re{ix_reassign}, '_0x20_', ' ');  % if there is a space in the name, then it ends up like this
-                        ix_original_location = strcmpi(vec_channel_original, cleaned_fn_re);
+                        cleaned_fn_re = erase(fn_re{ix_reassign}, " ");  % if there is a space in the name, then it ends up like this
+                        ix_original_location = strcmpi(vec_channel_original_nws, cleaned_fn_re);
                         if sum(ix_original_location)>0
                             vec_channel{ix_original_location} = exceptions.channel_reassign.(fn_re{ix_reassign});
                         end

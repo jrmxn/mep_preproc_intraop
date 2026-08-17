@@ -67,21 +67,34 @@ for ix_cell_sub = 1:length(vec_participant)
     rng(v.seed.(participant));
     fprintf('%s (%s)\n', participant, str_alias);
 
+    T_local = info(case_sub, :);
+
     p_exp_timing = fullfile(getenvc('D_PROC'), sprintf('/auxillary/experimental_timings/%s/%s_summary.json', participant_mapping, participant));
     if exist(p_exp_timing, 'file') == 2
         set_xlim_from_file = true;
         timing_edges = loadjson(p_exp_timing);
         [time_from, time_to] = get_set_time(timing_edges, info, 'set01', participant);
     else
-        fprintf('Timing file can be made here:\n%s\n', p_exp_timing);
-        set_xlim_from_file = false;
+        fprintf('Timing file missing. Automatically generating default:\n%s\n', p_exp_timing);
+        t_first = min(T_local.datetime);
+        t_last = max(T_local.datetime);
+        sub_safe = matlab.lang.makeValidName(participant);
+        timing_edges = struct();
+        timing_edges.(sub_safe).set01.time_from = datestr(t_first, 'HH:MM:SS');
+        timing_edges.(sub_safe).set01.time_to = datestr(t_last, 'HH:MM:SS');
+        
+        [dir_exp, ~, ~] = fileparts(p_exp_timing);
+        if not(exist(dir_exp, 'dir')==7), mkdir(dir_exp); end
+        savejson('', timing_edges, p_exp_timing);
+        
+        set_xlim_from_file = true;
+        [time_from, time_to] = get_set_time(timing_edges, info, 'set01', participant);
     end
 
     f_name = sprintf('%s_%s_%s', str_alias, participant, v.config);
     h_f = figure('Name', f_name);
     %     h_f_dauc.Units = 'normalized';h_f_dauc.OuterPosition = [0 0 1 1];
 
-    T_local = info(case_sub, :);
     is_cx = any(contains(T_local.mode, 'research_paired_repeat') | contains(T_local.mode, 'research_paired_average') | contains(T_local.mode, 'research_mep'));
     if strcmpi(v.config, 'exp_stats')
         prc = [1 + is_cx, 1, 1];
