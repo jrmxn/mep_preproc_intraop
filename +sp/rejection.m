@@ -266,13 +266,13 @@ while ix_outer <= length(cell_outer)
                 %                     h_dropdown = uicontrol(h_f,'Style','popupmenu');
                 %                     h_dropdown.Callback = @(src, event) selection(src, event, participant, cell_ch{ix_ch}, cell_pos);
                 %                 else
-                h_f = figure('Name', f_name, 'CloseRequestFcn', ...
+                h_f = figure('Name', f_name, 'WindowStyle', 'normal', 'WindowState', 'maximized', ...
+                    'CloseRequestFcn', ...
                     @(src, callbackdata, v1, v2, v3, f1) ...
                     close_figure(src, callbackdata, participant, cell_ch_muscle, cell_group{ix_pos}));
                 h_dropdown = uicontrol(h_f,'Style','popupmenu');
                 h_dropdown.Callback = @(src, event) selection(src, event, participant, cell_ch_muscle, cell_group{ix_pos});
                 %                 end
-                h_f.Units = 'normalized';h_f.OuterPosition = [0 0 1 1];
                 h_dropdown.Position = [25 75 150 25];
                 h_dropdown.String = slider_type_options;
                 h_dropdown.Value = find(strcmpi(slider_type_options, SLIDER_OPT.type));
@@ -407,6 +407,10 @@ while ix_outer <= length(cell_outer)
     else
         try
             if length(h_f.Children)>1
+                drawnow;
+                if isvalid(h_f)
+                    h_f.WindowState = 'maximized';
+                end
                 waitfor(h_f);  % close to figure to save
                 savejson('REJ_STRUCT', REJ_STRUCT, f_rej);
             else
