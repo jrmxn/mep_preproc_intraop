@@ -33,6 +33,12 @@ c_map_ch.RAPB = c_map_ch.LAPB;
 c_map_ch.LADM = rgb2hsv(c_hand) .* [1, 0.3, 1];
 c_map_ch.RADM = c_map_ch.LADM;
 
+% c_fdi = [1, 0, 1]; 
+% c_map_ch.LFDI = rgb2hsv(c_fdi);
+% c_map_ch.RFDI = c_map_ch.LFDI;
+c_map_ch.LFDI = rgb2hsv(c_hand) .* [1, 0.65, 1];
+c_map_ch.RFDI = c_map_ch.LFDI;
+
 c_map_ch.Lower = rgb2hsv(c_lower);
 c_map_ch.LLower = rgb2hsv(c_lower);
 c_map_ch.RLower = rgb2hsv(c_lower);
@@ -49,9 +55,9 @@ end
 
 ch_groups = struct;
 ch_groups.LArm = {'LTrapezius', 'LDeltoid', 'LBiceps', 'LTriceps'};
-ch_groups.LHand = {'LAPB', 'LADM'};
+ch_groups.LHand = {'LAPB', 'LFDI', 'LADM'};
 ch_groups.LLower = {'LTA', 'LEDB', 'LAH'};
 ch_groups.RArm = {'RTrapezius', 'RDeltoid', 'RBiceps', 'RTriceps'};
-ch_groups.RHand = {'RAPB', 'RADM'};
+ch_groups.RHand = {'RAPB', 'RFDI', 'RADM'};
 ch_groups.RLower = {'RTA', 'REDB', 'RAH'};
 end

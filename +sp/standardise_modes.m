@@ -36,7 +36,7 @@ if isempty(cell_participant)
 end
 
 %%
-proto_muscle_set = ["Trapezius", "Deltoid", "Biceps", "Triceps", "ECR", "FCR", "APB", "ADM", "TA", "EDB", "AH"];
+proto_muscle_set = ["Trapezius", "Deltoid", "Biceps", "Triceps", "ECR", "FCR", "APB", "FDI", "ADM", "TA", "EDB", "AH"];
 muscle_set = ["L" + proto_muscle_set, "R" + proto_muscle_set].';
 eeg_set = ["C3-C4"; "Fpz-Cervical"; "C4-Fpz"; "C3-Fpz"; "Cz-Fpz";"C3-Cervical";"C3-Cz";"C4-Cervical";"C4-Cz";"C4-C3"];
 cdp_set = ["D-Rost"; "D-Caud"];
@@ -45,7 +45,7 @@ channel_type = [repmat("EMG", size(muscle_set)); repmat("EEG", size(eeg_set)); r
 
 proto_muscle_ignore_set = ["EHL", "Quad", "VL", "Psoas"];
 muscle_ignore_set = ["L" + proto_muscle_ignore_set, "R" + proto_muscle_ignore_set].';
-muscle_ignore_set = [muscle_ignore_set; "Test1-Test2"];
+muscle_ignore_set = [muscle_ignore_set; "Test1-Test2"; "E1-E2"];
 eeg_ignore_set = [];
 channel_ignore_set = [muscle_ignore_set; eeg_ignore_set];
 %%

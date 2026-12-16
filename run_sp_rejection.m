@@ -26,12 +26,12 @@ if not(rejection_summary)
         participant = vec_participant(ix_particpant);
         disp(participant);
         %% manually reject individual trials:
-        reject_mode = 'reject_individuals';
-        if any(strcmpi(config_struct.reject_mode, reject_mode))
-            sp.rejection(participant, 'reject_mode', reject_mode, ...
-                'ephys_mode', vec_ephys_mode(1), 'fs_lowpass', fs_lowpass, ...
-                'participant_mapping', participant_mapping)
-        end
+        % reject_mode = 'reject_individuals';
+        % if any(strcmpi(config_struct.reject_mode, reject_mode))
+        %     sp.rejection(participant, 'reject_mode', reject_mode, ...
+        %         'ephys_mode', vec_ephys_mode(1), 'fs_lowpass', fs_lowpass, ...
+        %         'participant_mapping', participant_mapping)
+        % end
 
         for ix_vec_ephys_mode = 1:length(vec_ephys_mode)
             ephys_mode = vec_ephys_mode(ix_vec_ephys_mode);
