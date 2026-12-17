@@ -32,9 +32,11 @@ p_par_list_json = fullfile(getenv('D_PARTICIPANT_MAPPING'), sprintf('%s.json', v
 p_par_list_toml = fullfile(getenv('D_PARTICIPANT_MAPPING'), sprintf('%s.toml', v.participant_mapping));
 if exist(p_par_list_json, 'file') == 2
     s_participant = loadjson(p_par_list_json);
+    fprintf('Loaded participant mappings from: %s\n', p_par_list_json);
 elseif exist(p_par_list_toml, 'file') == 2
     s_participant = toml.read(p_par_list_toml);
     s_participant = toml.map_to_struct(s_participant);
+    fprintf('Loaded participant mappings from: %s\n', p_par_list_toml);
 end
 
 
